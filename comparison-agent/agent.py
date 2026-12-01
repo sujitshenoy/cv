@@ -100,9 +100,9 @@ def build(items: List[str], ctx: str = "") -> Framework:
     ) as s:
         r = s.get_final_message()
     if r.stop_reason == "refusal":
-        sys.exit("Request was declined by the model.")
+        raise RuntimeError("Request was declined by the model.")
     if r.stop_reason == "max_tokens":
-        sys.exit("Output truncated; try fewer items or narrower context.")
+        raise RuntimeError("Output truncated; try fewer items or narrower context.")
     return r.parsed_output
 
 
@@ -174,7 +174,10 @@ def main():
     a = ap.parse_args()
     if len(a.items) < 2:
         ap.error("Provide at least two items.")
-    f = build(a.items, a.context)
+    try:
+        f = build(a.items, a.context)
+    except RuntimeError as e:
+        sys.exit(str(e))
     for w in check(f):
         print(f"warning: {w}", file=sys.stderr)
     txt = f.model_dump_json(indent=2) if a.format == "json" else to_md(f)

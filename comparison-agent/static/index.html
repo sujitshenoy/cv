@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparison Framework Builder</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mute:#5b6270;--line:#e3e6eb;--acc:#2f5bea;--acc2:#e8eeff;--warn:#b54708;--warnbg:#fff4e5;--red:#b42318;--redbg:#fef3f2}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:16px;margin:0}
+p.lead{color:var(--mute);margin:0 0 24px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:13px;margin:0 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--acc2);border-color:var(--acc)}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.vs{color:var(--mute);font-size:12px;font-weight:700;width:22px;text-align:center;flex:none}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px}
+button:hover{border-color:#c5cad3}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:11px 20px}
+button.primary:disabled{opacity:.6;cursor:wait}
+button.x{padding:6px 10px;color:var(--mute);flex:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:16px}
+.note{font-size:13px;color:var(--mute)}
+.banner{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:14px}
+.banner.demo{background:var(--warnbg);color:var(--warn)}
+.banner.err{background:var(--redbg);color:var(--red)}
+.hidden{display:none!important}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kv{background:var(--bg);border-radius:10px;padding:14px}
+.kv b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:4px}
+blockquote{margin:0;padding:12px 16px;border-left:3px solid var(--acc);background:var(--acc2);border-radius:0 8px 8px 0;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+ul{margin:0;padding-left:20px}
+li{margin:3px 0}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:0 4px 4px 0;color:var(--mute)}
+.chip.gate{background:var(--redbg);border-color:#fecdca;color:var(--red);font-weight:600}
+.profiles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.profiles button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar{display:grid;grid-template-columns:200px 1fr 48px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bar .t{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar .f{height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+details.dim{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+details.dim>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+details.dim>summary::-webkit-details-marker{display:none}
+details.dim>summary .w{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.dimbody{padding:0 16px 14px}
+.crit{border-top:1px solid var(--line);padding:14px 0}
+.crit:first-child{border-top:none;padding-top:4px}
+.crit h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.crit dl{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;margin:8px 0;font-size:14px}
+.crit dt{color:var(--mute)}
+.crit dd{margin:0}
+.rub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rub div{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px}
+.rub b{display:block;color:var(--mute);font-size:11px;text-transform:uppercase}
+ol{margin:0;padding-left:22px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"☐ ";color:var(--mute)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(max-width:640px){.bar{grid-template-columns:1fr 1fr 40px}.crit dl{grid-template-columns:1fr}.rub{grid-template-columns:1fr}}
+@media print{body{background:#fff}.no-print{display:none!important}.card{border:none;padding:0 0 12px}details.dim{break-inside:avoid}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="no-print">
+    <h1>Comparison Framework Builder</h1>
+    <p class="lead">Name two or more things. Get a professional framework for comparing them: criteria, weights, scoring rubrics and method. No verdict, just the model.</p>
+  </header>
+
+  <div id="demo" class="banner demo hidden no-print"><b>Demo mode.</b> No API key is configured, so the app shows a sample framework (CRM selection) whatever you enter.</div>
+
+  <form id="f" class="card no-print" autocomplete="off">
+    <label>Compare</label>
+    <div id="items"></div>
+    <button type="button" id="add" class="mt" style="margin-top:4px">+ Add item</button>
+    <div class="mt">
+      <label for="ctx">Context <span style="text-transform:none;font-weight:400">(optional)</span></label>
+      <textarea id="ctx" placeholder="Who is deciding, industry, budget, region, constraints… e.g. mid-size B2B company, 150 users, EU data residency"></textarea>
+    </div>
+    <div id="codeRow" class="mt hidden">
+      <label for="code">Access code</label>
+      <input id="code" type="password">
+    </div>
+    <div class="actions mt">
+      <button class="primary" id="go" type="submit">Build framework</button>
+      <span id="status" class="note"></span>
+    </div>
+  </form>
+
+  <div id="err" class="banner err hidden no-print"></div>
+  <div id="out" class="hidden"></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (Math.round(n * 10) / 10).toString();
+let data = null, md = "", prof = -1;
+
+function addItem(v = "") {
+  const n = $("#items").children.length;
+  if (n >= 8) return;
+  const r = document.createElement("div");
+  r.className = "row";
+  r.innerHTML = `<span class="vs">${n ? "vs" : ""}</span><input maxlength="200" placeholder="Item ${n + 1}" value="${esc(v)}"><button type="button" class="x" title="Remove">✕</button>`;
+  r.querySelector(".x").onclick = () => { if ($("#items").children.length > 2) { r.remove(); relabel(); } };
+  $("#items").appendChild(r);
+  relabel();
+}
+function relabel() {
+  [...$("#items").children].forEach((r, i) => {
+    r.querySelector(".vs").textContent = i ? "vs" : "";
+    r.querySelector("input").placeholder = `Item ${i + 1}`;
+  });
+  $("#add").disabled = $("#items").children.length >= 8;
+}
+addItem(); addItem();
+$("#add").onclick = () => addItem();
+
+fetch("/api/config").then(r => r.json()).then(c => {
+  $("#demo").classList.toggle("hidden", !c.demo);
+  $("#codeRow").classList.toggle("hidden", !c.needs_code);
+});
+
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  const items = [...$("#items").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
+  if (items.length < 2) return showErr("Enter at least two items.");
+  showErr("");
+  const btn = $("#go"), t0 = Date.now();
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Building…';
+  const tick = setInterval(() => $("#status").textContent = `Designing criteria… ${Math.round((Date.now() - t0) / 1000)}s (usually 1–3 min)`, 1000);
+  try {
+    const r = await fetch("/api/framework", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({items, context: $("#ctx").value, code: $("#code").value})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Something went wrong.");
+    data = j.framework; md = j.markdown; prof = -1;
+    render(j.warnings || []);
+  } catch (x) { showErr(x.message); }
+  finally { clearInterval(tick); btn.disabled = false; btn.textContent = "Build framework"; $("#status").textContent = ""; }
+};
+
+function showErr(m) { $("#err").textContent = m; $("#err").classList.toggle("hidden", !m); }
+
+function dimWeights() {
+  const base = data.dimensions.map(d => d.criteria.reduce((a, c) => a + c.weight, 0));
+  if (prof < 0) return base;
+  const m = Object.fromEntries(data.weighting_profiles[prof].weights.map(w => [w.dimension, w.weight]));
+  return data.dimensions.map(d => m[d.name] ?? 0);
+}
+
+function render(warn) {
+  const f = data, li = a => a.map(x => `<li>${esc(x)}</li>`).join("");
+  $("#out").innerHTML = `
+  <div class="actions no-print" style="margin-bottom:16px">
+    <button id="dlmd">Download Markdown</button><button id="dljson">Download JSON</button>
+    <button id="pdf">Print / Save PDF</button><button id="copy">Copy Markdown</button>
+  </div>
+  ${warn.length ? `<div class="banner demo no-print">${warn.map(esc).join("<br>")}</div>` : ""}
+  <div class="card">
+    <h1 style="font-size:24px">${esc(f.title)}</h1>
+    <p>${esc(f.description)}</p>
+    <blockquote>${esc(f.decision_question)}</blockquote>
+    <div class="grid mt">
+      <div class="kv"><b>Comparison type</b>${esc(f.comparison_type)}</div>
+      <div class="kv"><b>Comparability notes</b>${esc(f.comparability_notes)}</div>
+      <div class="kv"><b>Time horizon</b>${esc(f.scope.time_horizon)}</div>
+    </div>
+  </div>
+  <div class="card"><h2>Items</h2><table><tr><th>Item</th><th>What it is</th></tr>
+    ${f.items.map(i => `<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.description)}</td></tr>`).join("")}</table></div>
+  <div class="card"><h2>Audiences</h2><div class="grid">
+    ${f.audiences.map(a => `<div class="kv"><b>${esc(a.role)}</b>${a.priorities.map(p => `<span class="chip">${esc(p)}</span>`).join("")}</div>`).join("")}</div></div>
+  <div class="card"><h2>Scope</h2><div class="grid">
+    <div><label>Assumptions</label><ul>${li(f.scope.assumptions)}</ul></div>
+    <div><label>In scope</label><ul>${li(f.scope.in_scope)}</ul></div>
+    <div><label>Out of scope</label><ul>${li(f.scope.out_of_scope)}</ul></div></div></div>
+  <div class="card"><h2>Weighting</h2>
+    <div class="profiles no-print" id="profs"></div>
+    <p class="note" id="profNote"></p><div id="bars"></div></div>
+  <div class="card"><h2>Dimensions &amp; criteria</h2><div id="dims"></div></div>
+  <div class="card"><h2>Scoring method</h2><ol>${li(f.scoring_method)}</ol></div>
+  <div class="grid">
+    <div class="card"><h2>Data collection checklist</h2><ul class="check">${li(f.data_collection_checklist)}</ul></div>
+    <div class="card"><h2>Pitfalls &amp; biases</h2><ul>${li(f.pitfalls)}</ul></div>
+  </div>
+  <div class="card"><h2>Output template</h2><div style="overflow-x:auto"><table><tr>${f.output_template_columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr>
+    <tr>${f.output_template_columns.map(() => "<td>&nbsp;</td>").join("")}</tr></table></div></div>`;
+  $("#out").classList.remove("hidden");
+  renderWeights();
+  const dl = (txt, name, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type})); a.download = name; a.click(); };
+  const slug = (f.title || "framework").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60);
+  $("#dlmd").onclick = () => dl(md, slug + ".md", "text/markdown");
+  $("#dljson").onclick = () => dl(JSON.stringify(f, null, 2), slug + ".json", "application/json");
+  $("#pdf").onclick = () => { document.querySelectorAll("details.dim").forEach(d => d.open = true); print(); };
+  $("#copy").onclick = async e => { await navigator.clipboard.writeText(md); e.target.textContent = "Copied ✓"; setTimeout(() => e.target.textContent = "Copy Markdown", 1500); };
+  $("#out").scrollIntoView({behavior: "smooth"});
+}
+
+function renderWeights() {
+  const f = data, dw = dimWeights();
+  $("#profs").innerHTML = [`<button data-i="-1" class="${prof < 0 ? "on" : ""}">Default</button>`,
+    ...f.weighting_profiles.map((p, i) => `<button data-i="${i}" class="${prof === i ? "on" : ""}">${esc(p.name)}</button>`)].join("");
+  $("#profs").querySelectorAll("button").forEach(b => b.onclick = () => { prof = +b.dataset.i; renderWeights(); });
+  $("#profNote").textContent = prof < 0 ? "Default weights. Pick a profile to see how priorities shift." : f.weighting_profiles[prof].for_whom;
+  const mx = Math.max(...dw, 1);
+  $("#bars").innerHTML = f.dimensions.map((d, i) => `<div class="bar"><span>${esc(d.name)}</span><div class="t"><div class="f" style="width:${dw[i] / mx * 100}%"></div></div><span class="n">${fmt(dw[i])}%</span></div>`).join("");
+  const open = [...document.querySelectorAll("details.dim")].map(d => d.open);
+  $("#dims").innerHTML = f.dimensions.map((d, i) => {
+    const base = d.criteria.reduce((a, c) => a + c.weight, 0);
+    const k = d.criteria.length ? (base ? dw[i] / base : 0) : 0;
+    const cw = c => base ? c.weight * k : dw[i] / d.criteria.length;
+    return `<details class="dim"${open[i] ?? i === 0 ? " open" : ""}><summary><div><h3>${esc(d.name)}</h3><span class="note">${esc(d.description)}</span></div><span class="w">${fmt(dw[i])}%</span></summary>
+    <div class="dimbody">${d.criteria.map(c => `<div class="crit">
+      <h4><span>${esc(c.name)}</span><span class="w" style="color:var(--acc)">${fmt(cw(c))}%</span></h4>
+      <span class="chip">${esc(c.type)}</span>${c.dealbreaker ? '<span class="chip gate">Deal-breaker</span>' : ""}
+      <dl><dt>Definition</dt><dd>${esc(c.definition)}</dd><dt>Why it matters</dt><dd>${esc(c.why_it_matters)}</dd>
+      <dt>How to measure</dt><dd>${esc(c.measurement)}</dd><dt>Sources</dt><dd>${c.data_sources.map(esc).join(", ")}</dd></dl>
+      <div class="rub"><div><b>1</b>${esc(c.rubric.score_1)}</div><div><b>3</b>${esc(c.rubric.score_3)}</div><div><b>5</b>${esc(c.rubric.score_5)}</div></div>
+    </div>`).join("")}</div></details>`;
+  }).join("");
+}
+</script>
+</body>
+</html>

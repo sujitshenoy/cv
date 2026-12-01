@@ -31,6 +31,19 @@ Options: `-c` adds context (industry, audience, budget, region). `-f md|json` se
 
 The agent also checks that criterion weights and each weighting profile add up to 100, and prints a warning if they don't.
 
+## Web app
+
+```bash
+uvicorn app:app --reload
+```
+
+Then open http://localhost:8000. Enter 2–8 items and optional context. You get an interactive framework: you can switch weighting profiles to see the weights change, expand the criteria, and download the result as Markdown, JSON, or PDF (through print).
+
+- If `ANTHROPIC_API_KEY` isn't set, the app runs in **demo mode** and shows the sample CRM framework.
+- Set `ACCESS_CODE=...` to require a code before anyone can generate a framework. This is a simple way to restrict use to paying clients.
+
+**Deploying to Vercel:** import the repo, set the root directory to `comparison-agent`, and add `ANTHROPIC_API_KEY` (and optionally `ACCESS_CODE`) as environment variables. `vercel.json` allows up to 300 seconds per request, because building a framework takes 1–3 minutes.
+
 ## No-code use
 
 Paste `SYSTEM_PROMPT.md` into a Claude Project, or into any assistant's custom instructions. Then type the items you want to compare.
@@ -40,6 +53,7 @@ Paste `SYSTEM_PROMPT.md` into a Claude Project, or into any assistant's custom i
 | File | Purpose |
 |---|---|
 | `SYSTEM_PROMPT.md` | The agent's instructions (portable) |
+| `app.py`, `static/index.html` | Web app (API + single-page UI) |
 | `agent.py` | CLI with schema-validated output: Markdown or JSON |
 | `examples/crm-example.md` / `.json` | Hand-written sample showing the output format |
 
